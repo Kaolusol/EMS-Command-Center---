@@ -16,18 +16,12 @@
         }
     </script>
     <style>
-        :root {
-            --emergency-red: #e11d48;
-            --savang-gold: #fbbf24;
-        }
         body { font-family: 'Anuphan', sans-serif; transition: background-color 0.3s, color 0.3s; }
-        .glass-nav {
-            background: rgba(225, 29, 72, 0.95);
-            backdrop-filter: blur(10px);
-        }
+        .glass-nav { background: rgba(225, 29, 72, 0.95); backdrop-filter: blur(10px); }
         .card-shadow { box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05); }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
     </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen pb-10">
@@ -46,12 +40,12 @@
             </div>
             
             <div class="flex items-center space-x-4">
-                <button onclick="toggleDarkMode()" class="bg-red-800/50 hover:bg-red-800 border border-red-500/30 p-2.5 rounded-xl transition-all focus:outline-none" title="สลับโหมดหน้าจอ">
+                <button onclick="toggleDarkMode()" class="bg-red-800/50 hover:bg-red-800 border border-red-500/30 p-2.5 rounded-xl transition-all focus:outline-none">
                     <span id="themeIcon" class="text-lg">☀️</span>
                 </button>
                 <div class="text-right border-l border-red-500/30 pl-4">
                     <div id="liveClock" class="text-lg font-bold leading-tight">00:00:00</div>
-                    <div id="liveDate" class="text-[10px] opacity-80 font-medium uppercase tracking-wider">Date Loading...</div>
+                    <div id="liveDate" class="text-[10px] opacity-80 font-medium uppercase tracking-wider">Loading...</div>
                 </div>
             </div>
         </div>
@@ -61,170 +55,206 @@
         
         <div class="lg:col-span-4 space-y-6">
             
-            <div class="grid grid-cols-2 gap-4">
-                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl card-shadow border border-slate-100 dark:border-slate-700/50 flex flex-col justify-between">
-                    <p class="text-slate-400 dark:text-slate-400 text-xs font-medium">เข้าเวรวันนี้</p>
-                    <p id="todayCount" class="text-2xl font-bold text-rose-600 dark:text-rose-400">0</p>
-                </div>
-                <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl card-shadow border border-slate-100 dark:border-slate-700/50 flex flex-col justify-between">
-                    <p class="text-slate-400 dark:text-slate-400 text-xs font-medium">ยอดบริจาครวมวันนี้</p>
-                    <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400"><span id="todayDonation">0</span> <span class="text-xs font-medium text-slate-500 dark:text-slate-400">฿</span></p>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] p-8 card-shadow border border-slate-100 dark:border-slate-700/50">
-                <div class="flex items-center space-x-2 mb-6">
-                    <div class="w-1 h-6 bg-rose-600 rounded-full"></div>
-                    <h2 class="text-xl font-bold text-slate-800 dark:text-white">ลงชื่อเข้าเวร</h2>
+            <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] p-6 card-shadow border border-slate-100 dark:border-slate-700/50">
+                <div class="flex items-center space-x-2 mb-4">
+                    <div class="w-1 h-5 bg-rose-600 rounded-full"></div>
+                    <h2 class="text-lg font-bold text-slate-800 dark:text-white">ลงชื่อเข้าเวรประจำวัน</h2>
                 </div>
                 
-                <form id="dutyForm" class="space-y-5">
+                <form id="dutyForm" class="space-y-3">
                     <div>
-                        <label class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 block ml-1 uppercase">ว/ด/ป ปฏิบัติงาน</label>
-                        <input type="date" id="dutyDate" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all text-slate-800 dark:text-white">
+                        <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 block">ว/ด/ป ปฏิบัติงาน</label>
+                        <input type="date" id="dutyDate" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs text-slate-800 dark:text-white">
                     </div>
 
                     <div>
-                        <label class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 block ml-1 uppercase">รหัสนามเรียกขาน</label>
-                        <select id="callsignSelect" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all cursor-pointer text-slate-800 dark:text-white">
-                            <option value="">เลือกนามเรียกขาน</option>
-                        </select>
+                        <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 block">เลือกผลัดปฏิบัติงาน</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center space-x-2 p-2 bg-slate-50 dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600 cursor-pointer">
+                                <input type="radio" name="shiftRadio" value="ผลัด 1" checked class="text-rose-600 focus:ring-rose-500">
+                                <div class="text-[11px]">
+                                    <p class="font-bold">ผลัด 1 (เช้า)</p>
+                                    <p class="text-[9px] text-slate-400">08:00 - 18:00 น.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-2 p-2 bg-slate-50 dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600 cursor-pointer">
+                                <input type="radio" name="shiftRadio" value="ผลัด 2" class="text-rose-600 focus:ring-rose-500">
+                                <div class="text-[11px]">
+                                    <p class="font-bold">ผลัด 2 (ดึก)</p>
+                                    <p class="text-[9px] text-slate-400">18:00 - 08:00 น.</p>
+                                </div>
+                            </label>
+                        </div>
                     </div>
 
                     <div>
-                        <label class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 block ml-1 uppercase">ยอดเงินบริจาคที่ได้รับในเวร (บาท)</label>
-                        <input type="number" id="donationAmount" placeholder="ระบุจำนวนเงิน (ถ้ามี/ไม่มีใส่ 0)" min="0" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all text-slate-800 dark:text-white">
+                        <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 block">นามเรียกขาน (คนขับ)</label>
+                        <input type="text" id="driverCallsign" required placeholder="เช่น สว่างขนอม ท่าศาลา 01" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs text-slate-800 dark:text-white">
                     </div>
 
                     <div>
-                        <label class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 block ml-1 uppercase">หมายเหตุปฏิบัติงาน (ว.4)</label>
-                        <textarea id="dutyRemark" rows="3" placeholder="ระบุผลัดเวร หรือจุดจอด เช่น ประจำจุดแยกท่าศาลา..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all text-slate-800 dark:text-white"></textarea>
+                        <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 block">นามเรียกขาน (คู่สาย)</label>
+                        <input type="text" id="partnerCallsign" required placeholder="เช่น สว่างขนอม ท่าศาลา 02" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs text-slate-800 dark:text-white">
                     </div>
 
-                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-rose-200 dark:shadow-none transition-all transform active:scale-95 flex justify-center items-center space-x-2">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 block">ยอดเงินบริจาคในเวร (บาท)</label>
+                        <input type="number" id="donationAmount" placeholder="ไม่มีใส่ 0" min="0" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs text-slate-800 dark:text-white">
+                    </div>
+
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1 block">หมายเหตุ ว.4 / จุดจอด</label>
+                        <textarea id="dutyRemark" rows="2" placeholder="ปฏิบัติหน้าที่ทั่วไป..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-xs text-slate-800 dark:text-white"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl text-xs transition-all flex justify-center items-center space-x-2">
                         <i class="fas fa-save"></i>
                         <span>บันทึกข้อมูลเข้าเวร</span>
                     </button>
                 </form>
             </div>
 
-            <div class="bg-slate-800 rounded-[2.5rem] p-8 text-white card-shadow">
-                <h2 class="text-lg font-bold mb-6 flex items-center space-x-2">
-                    <i class="fas fa-cog text-yellow-400"></i>
-                    <span>ตั้งค่าระบบ / เพิ่มรายชื่อ</span>
-                </h2>
+            <div class="bg-[#1e293b] text-white rounded-[2rem] p-6 card-shadow border border-slate-700/40">
+                <div class="flex items-center space-x-2 mb-4">
+                    <i class="fas fa-cog text-yellow-400 text-lg"></i>
+                    <h2 class="text-base font-bold tracking-wide">ตั้งค่าระบบ / เพิ่มรายชื่อ</h2>
+                </div>
                 
                 <div class="space-y-4">
                     <div>
-                        <label class="text-[10px] font-bold text-slate-400 block mb-1">รหัส / นามเรียกขานใหม่</label>
-                        <input type="text" id="newCallsign" placeholder="เช่น สว่างขนอม ท่าศาลา 99..." class="w-full bg-slate-700 border-none rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-yellow-400 text-white">
-                    </div>
-                    
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-400 block mb-1">รูปถ่ายประจำตัวเจ้าหน้าที่ (ใส่ครั้งแรกที่นี่)</label>
-                        <input type="file" id="officerImageFile" accept="image/*" class="w-full text-xs text-slate-400 bg-slate-700 p-2 rounded-xl border border-slate-600 cursor-pointer file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-yellow-400 file:text-slate-900 hover:file:bg-yellow-500">
+                        <label class="text-[11px] font-medium text-slate-300 block mb-1">รหัส / นามเรียกขานใหม่</label>
+                        <input type="text" id="newCallsign" placeholder="เช่น สว่างขนอม ท่าศาลา 99..." class="w-full bg-[#334155] border-none rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-yellow-400">
                     </div>
 
-                    <div class="pt-2 border-t border-slate-700">
-                        <label class="text-[10px] font-bold text-slate-400 block mb-1">ลบรายชื่อออกจากระบบ</label>
-                        <select id="deleteCallsignSelect" class="w-full bg-slate-700 border-none rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-rose-400 text-white">
-                            <option value="">เลือกนามเรียกขานที่จะลบ</option>
+                    <div>
+                        <label class="text-[11px] font-medium text-slate-300 block mb-1">รูปถ่ายประจำตัวเจ้าหน้าที่ (ใส่ลิงก์รูป URL)</label>
+                        <input type="url" id="officerImageUrl" placeholder="https://example.com/photo.jpg" class="w-full bg-[#334155] border-none rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-yellow-400">
+                    </div>
+
+                    <div class="border-t border-slate-700/60 pt-3">
+                        <label class="text-[11px] font-medium text-slate-300 block mb-1">ลบรายชื่อออกจากระบบ</label>
+                        <select id="deleteOfficerDropdown" class="w-full bg-[#334155] border-none rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-rose-500 cursor-pointer">
+                            <option value="">เลือกที่ต้องการลบ</option>
                         </select>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 pt-2">
-                        <button onclick="handleAdminAction('add')" class="bg-yellow-500 hover:bg-yellow-600 text-slate-900 font-bold py-2.5 rounded-xl text-xs transition-all">บันทึกเพิ่มรหัส</button>
-                        <button onclick="handleAdminAction('delete')" class="bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 rounded-xl text-xs transition-all">ลบรหัส</button>
+                        <button onclick="handleSaveOfficer()" class="bg-[#eab308] hover:bg-yellow-600 text-slate-900 font-bold py-2.5 rounded-xl text-xs transition-all shadow-md">
+                            บันทึกเพิ่มรหัส
+                        </button>
+                        <button onclick="handleDeleteOfficerFromDropdown()" class="bg-[#f43f5e] hover:bg-rose-600 text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-md">
+                            ลบรหัส
+                        </button>
                     </div>
                 </div>
             </div>
 
         </div>
 
-        <div class="lg:col-span-8 flex flex-col h-full">
-            <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] p-8 card-shadow border border-slate-100 dark:border-slate-700/50 flex flex-col h-full">
-                
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <div class="lg:col-span-8 space-y-6 flex flex-col">
+            
+            <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] p-8 card-shadow border border-slate-100 dark:border-slate-700/50">
+                <div class="flex justify-between items-center mb-4">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-800 dark:text-white">ประวัติการเข้าเวร</h2>
-                        <p class="text-slate-400 dark:text-slate-400 text-sm">ข้อมูลบันทึกตามลำดับเวลาล่าสุด</p>
+                        <h2 class="text-xl font-bold text-slate-800 dark:text-white">ตารางการปฏิบัติงานประจำเดือน</h2>
+                        <p class="text-slate-400 dark:text-slate-400 text-xs">👉 คลิกช่องวันที่บนปฏิทินเพื่อล็อกเลือกดูรายชื่อผลัดเช้า/ผลัดดึกของวันนั้น ๆ</p>
                     </div>
-                    <div class="relative w-full md:w-64">
-                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="historySearch" placeholder="ค้นหารหัส..." onkeyup="filterHistory()" class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-100 dark:border-slate-600 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all text-slate-800 dark:text-white">
+                    <div class="flex items-center space-x-2 bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-xl">
+                        <button onclick="changeMonth(-1)" class="text-slate-600 dark:text-slate-300 hover:text-rose-500"><i class="fas fa-chevron-left"></i></button>
+                        <span id="calendarMonthLabel" class="text-sm font-bold min-w-[100px] text-center">มกราคม 2569</span>
+                        <button onclick="changeMonth(1)" class="text-slate-600 dark:text-slate-300 hover:text-rose-500"><i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
 
-                <div class="bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl p-4 border border-emerald-100 dark:border-emerald-900/30 mb-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <div class="flex items-center space-x-3 w-full sm:w-auto">
-                        <span class="text-xl">💰</span>
-                        <div>
-                            <p class="text-xs font-bold text-emerald-800 dark:text-emerald-400">สรุปยอดและรายงานเข้าเวรกลุ่ม LINE</p>
-                            <p class="text-[11px] text-emerald-600 dark:text-emerald-500">รวบรวมรายชื่อผู้ปฏิบัติหน้าที่และยอดเงินบริจาคนำส่งสรุปห้องไลน์</p>
-                        </div>
-                    </div>
-                    <button onclick="copyLineReport()" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-md shadow-green-100 dark:shadow-none flex items-center justify-center space-x-2">
-                        <i class="fab fa-line text-lg"></i>
-                        <span>คัดลอกรายงานสรุป</span>
+                <div class="calendar-grid text-center text-xs font-bold text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-700 pb-2 mb-2">
+                    <div class="text-red-500">อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div class="text-blue-500">ส.</div>
+                </div>
+                <div id="calendarDaysGrid" class="calendar-grid gap-1 min-h-[320px]"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] p-6 card-shadow border border-slate-100 dark:border-slate-700/50 flex-1">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-base font-bold text-slate-800 dark:text-white flex items-center space-x-2">
+                        <i class="fas fa-shield-alt text-rose-500"></i>
+                        <span id="selectedDateTitleLabel">ข้อมูลเวรปฏิบัติงานประจำวัน</span>
+                    </h3>
+                    <button onclick="copyLineReport()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center space-x-1">
+                        <i class="fab fa-line"></i> <span>ก๊อปปี้รายงานสรุปเวร</span>
                     </button>
                 </div>
-
-                <div class="overflow-y-auto max-h-[600px] pr-2">
-                    <div id="historyList" class="space-y-4"></div>
-                </div>
-                
-                <div class="mt-8 pt-6 border-t border-slate-50 dark:border-slate-700 flex justify-between items-center">
-                    <p class="text-xs text-slate-400 dark:text-slate-500 italic">ข้อมูลจะถูกบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น</p>
-                    <button onclick="confirmClearHistory()" class="text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 px-4 py-2 rounded-xl text-xs font-bold transition-all">ล้างข้อมูลทั้งหมด</button>
-                </div>
+                <div id="dailyDutyListView" class="space-y-3"></div>
             </div>
-        </div>
 
+        </div>
     </main>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc, setDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA0o993c6BllXGLq-_SCA-o4VKZgtu0oOE",
+            authDomain: "ems-command-center.firebaseapp.com",
+            projectId: "ems-command-center",
+            storageBucket: "ems-command-center.firebasestorage.app",
+            messagingSenderId: "115905764866",
+            appId: "1:115905764866:web:79c0f011e3dbb95006511b",
+            measurementId: "G-M4NJCJ2L6X"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
         const ADMIN_PIN = "124356";
-        const STORAGE_KEYS = {
-            CALLSIGNS_MAP: 'thasala_callsigns_map_v3', // เก็บในรูปแบบ Object { ชื่อ: รูปภาพ }
-            HISTORY: 'thasala_history_v3',
-            THEME: 'ems_theme_mode'
-        };
+        let localHistoryArray = [];
+        let localOfficersMap = {};
+        let currentCalendarDate = new Date();
+        let globalTargetDateStr = "";
 
-        // ค่าเริ่มต้นถ้าระบบยังไม่มีข้อมูล
-        let defaultMap = {
-            "สว่างขนอม ท่าศาลา 01": "",
-            "สว่างขนอม ท่าศาลา 02": "",
-            "สว่างขนอม ท่าศาลา 03": ""
-        };
-
-        let appState = {
-            callsignsMap: JSON.parse(localStorage.getItem(STORAGE_KEYS.CALLSIGNS_MAP)) || defaultMap,
-            history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || []
-        };
-
-        window.onload = () => {
+        window.addEventListener('DOMContentLoaded', () => {
             initTheme();
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('dutyDate').value = today;
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById('dutyDate').value = todayStr;
+            globalTargetDateStr = todayStr;
             updateClock();
             setInterval(updateClock, 1000);
-            refreshUI();
-        };
+
+            // ซิงค์รายชื่อเจ้าหน้าที่เข้า Dropdown
+            onSnapshot(collection(db, "officers"), (snapshot) => {
+                localOfficersMap = {};
+                const dropdown = document.getElementById('deleteOfficerDropdown');
+                dropdown.innerHTML = '<option value="">เลือกที่ต้องการลบ</option>';
+                
+                snapshot.forEach(doc => {
+                    const name = doc.id;
+                    localOfficersMap[name.toLowerCase().trim()] = doc.data().image || "";
+                    
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.innerText = name;
+                    dropdown.appendChild(opt);
+                });
+                renderDailyDutyView();
+            });
+
+            // ซิงค์ข้อมูลการลงเวร
+            const q = query(collection(db, "history"), orderBy("timestamp", "desc"));
+            onSnapshot(q, (snapshot) => {
+                localHistoryArray = [];
+                snapshot.forEach(doc => { localHistoryArray.push({ id: doc.id, ...doc.data() }); });
+                renderCalendar();
+                renderDailyDutyView();
+                updateStats();
+            });
+        });
 
         function initTheme() {
-            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark');
-                document.getElementById('themeIcon').innerText = '🌙';
-            } else {
-                document.documentElement.classList.remove('dark');
-                document.getElementById('themeIcon').innerText = '☀️';
-            }
+            if (localStorage.getItem('ems_theme_mode') === 'dark') document.documentElement.classList.add('dark');
         }
 
-        function toggleDarkMode() {
+        window.toggleDarkMode = function() {
             const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            localStorage.setItem('ems_theme_mode', isDark ? 'dark' : 'light');
             document.getElementById('themeIcon').innerText = isDark ? '🌙' : '☀️';
         }
 
@@ -234,218 +264,174 @@
             document.getElementById('liveDate').innerText = now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         }
 
-        function refreshUI() {
-            renderCallsignDropdowns();
-            renderHistory();
-            updateStats();
-        }
-
-        function renderCallsignDropdowns() {
-            const selects = [document.getElementById('callsignSelect'), document.getElementById('deleteCallsignSelect')];
-            const sortedCallsigns = Object.keys(appState.callsignsMap).sort();
-
-            selects.forEach((el, idx) => {
-                const placeholder = idx === 0 ? "เลือกนามเรียกขาน" : "เลือกที่ต้องการลบ";
-                el.innerHTML = `<option value="">${placeholder}</option>`;
-                sortedCallsigns.forEach(c => el.innerHTML += `<option value="${c}">${c}</option>`);
-            });
-            localStorage.setItem(STORAGE_KEYS.CALLSIGNS_MAP, JSON.stringify(appState.callsignsMap));
-        }
-
         function updateStats() {
-            const today = document.getElementById('dutyDate').value || new Date().toISOString().split('T')[0];
-            const todayRecords = appState.history.filter(h => h.date === today);
-            
-            document.getElementById('todayCount').innerText = todayRecords.length;
-
-            const totalDonationToday = todayRecords.reduce((sum, current) => sum + (Number(current.donation) || 0), 0);
-            document.getElementById('todayDonation').innerText = totalDonationToday.toLocaleString('th-TH');
+            const todayRecords = localHistoryArray.filter(h => h.date === globalTargetDateStr);
+            // แสดงผลยอดสถิติตามวันทำงานปัจจุบันที่เลือก
         }
 
-        function renderHistory(filter = "") {
-            const list = document.getElementById('historyList');
-            list.innerHTML = '';
-            
-            const sorted = [...appState.history].sort((a, b) => b.timestamp - a.timestamp);
-            const filtered = sorted.filter(h => h.callsign.includes(filter));
+        // ตัวคุมปฏิทิน
+        window.renderCalendar = function() {
+            const grid = document.getElementById('calendarDaysGrid');
+            grid.innerHTML = '';
 
-            if(filtered.length === 0) {
-                list.innerHTML = `<div class="text-center py-12 text-slate-300 dark:text-slate-600"><i class="fas fa-folder-open text-4xl mb-3 block"></i><p>ไม่พบข้อมูลการบันทึก</p></div>`;
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+
+            const monthNames = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+            document.getElementById('calendarMonthLabel').innerText = `${monthNames[month]} ${year + 543}`;
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                grid.innerHTML += `<div class="p-2 bg-slate-100/40 dark:bg-slate-800/20 rounded-xl"></div>`;
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const currentStrDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const recordsOnDay = localHistoryArray.filter(h => h.date === currentStrDate);
+
+                let dutyBadgesHTML = '';
+                const sortedRecords = recordsOnDay.sort((a,b) => (a.shift || '').localeCompare(b.shift || ''));
+                
+                sortedRecords.forEach(r => {
+                    const isShift1 = r.shift === "ผลัด 1";
+                    const badgeClass = isShift1 ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-indigo-50 text-indigo-700 border-indigo-200";
+                    dutyBadgesHTML += `
+                        <div class="text-[9px] ${badgeClass} border px-1 py-0.5 rounded mt-0.5 truncate flex justify-between">
+                            <span>${isShift1 ? "ผ1":"ผ2"}: ${r.driver}</span>
+                            <span class="opacity-60">/${r.partner}</span>
+                        </div>
+                    `;
+                });
+
+                const isToday = new Date().toISOString().split('T')[0] === currentStrDate ? 'border-2 border-rose-500 shadow-sm' : 'border border-slate-100 dark:border-slate-700/60';
+
+                grid.innerHTML += `
+                    <div onclick="selectCalendarDate('${currentStrDate}', ${day})" class="p-1.5 bg-white dark:bg-slate-700/40 rounded-xl min-h-[75px] cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-all ${isToday} flex flex-col justify-between group">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-400 dark:text-slate-500">${day}</span>
+                            <span class="text-[8px] text-rose-500 opacity-0 group-hover:opacity-100 font-medium">👁️ ดูเวร</span>
+                        </div>
+                        <div class="max-h-[52px] overflow-hidden">${dutyBadgesHTML}</div>
+                    </div>
+                `;
+            }
+        }
+
+        window.changeMonth = function(direction) {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + direction);
+            renderCalendar();
+        }
+
+        window.selectCalendarDate = function(dateStr, dayNum) {
+            document.getElementById('dutyDate').value = dateStr;
+            globalTargetDateStr = dateStr;
+            document.getElementById('selectedDateTitleLabel').innerText = `ข้อมูลเวรประจำวันที่ ${dayNum}`;
+            renderDailyDutyView();
+        }
+
+        // แสดงผลเวรรายวันล็อกตายตัว
+        window.renderDailyDutyView = function() {
+            const container = document.getElementById('dailyDutyListView');
+            container.innerHTML = '';
+
+            const targets = localHistoryArray.filter(h => h.date === globalTargetDateStr);
+            if (targets.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">ไม่มีบันทึกข้อมูลการปฏิบัติหน้าที่ในวันนี้</div>`;
                 return;
             }
 
-            filtered.forEach(h => {
-                const item = document.createElement('div');
-                item.className = "bg-slate-50 dark:bg-slate-700/50 p-5 rounded-[1.5rem] border border-slate-100 dark:border-slate-700 flex justify-between items-center hover:shadow-md transition-all group";
-                
-                const thaiDate = new Date(h.date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' });
-                const donationTag = Number(h.donation) > 0 
-                    ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300">💰 บริจาค ${Number(h.donation).toLocaleString('th-TH')} บ.</span>` 
-                    : '';
+            targets.sort((a,b) => (a.shift || '').localeCompare(b.shift || '')).forEach(h => {
+                const imgDriver = localOfficersMap[h.driver.toLowerCase().trim()] || "";
+                const imgPartner = localOfficersMap[h.partner.toLowerCase().trim()] || "";
+                const av1 = imgDriver ? `<img src="${imgDriver}" class="w-8 h-8 rounded-full object-cover inline border border-white">` : `👤`;
+                const av2 = imgPartner ? `<img src="${imgPartner}" class="w-8 h-8 rounded-full object-cover inline border border-white -ml-2">` : `👤`;
 
-                // ไปดึงรูปภาพปัจจุบันที่ผูกไว้กับนามเรียกขานนั้น ๆ ในระบบขึ้นมาโชว์
-                const savedImage = appState.callsignsMap[h.callsign];
-                const avatarHTML = savedImage 
-                    ? `<img src="${savedImage}" class="w-12 h-12 rounded-2xl object-cover shadow-sm border border-slate-200 dark:border-slate-600 bg-white" alt="Officer">`
-                    : `<div class="bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 w-12 h-12 rounded-2xl flex flex-col items-center justify-center font-bold text-xs"><span>${thaiDate}</span></div>`;
+                const isShift1 = h.shift === "ผลัด 1";
+                const badge = isShift1 ? "bg-amber-100 text-amber-800" : "bg-indigo-100 text-indigo-800";
 
-                item.innerHTML = `
-                    <div class="flex items-center space-x-4">
-                        ${avatarHTML}
+                const row = document.createElement('div');
+                row.className = "bg-slate-50 dark:bg-slate-700/30 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 flex justify-between items-center text-xs";
+                row.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-white p-1 rounded-xl shadow-sm border flex items-center">${av1} ${av2}</div>
                         <div>
-                            <div class="flex items-center flex-wrap gap-1">
-                                <p class="font-bold text-slate-800 dark:text-slate-100">${h.callsign}</p>
-                                ${donationTag}
-                            </div>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${h.remark || 'ไม่มีบันทึกเพิ่มเติม'} <span class="text-[10px] text-slate-400 dark:text-slate-500 ml-1">(${thaiDate})</span></p>
+                            <span class="px-2 py-0.5 rounded font-bold ${badge}">${h.shift === 'ผลัด 1' ? 'ผลัดเช้า (08:00 - 18:00 น.)':'ผลัดดึก (18:00 - 08:00 น.)'}</span>
+                            <p class="font-bold text-slate-800 dark:text-slate-200 mt-1">คนขับ: ${h.driver} | คู่สาย: ${h.partner}</p>
+                            <p class="text-slate-400 mt-0.5">📝 หมายเหตุ: ${h.remark || 'ทั่วไป'} ${h.donation > 0 ? '| 💰 บริจาค: '+h.donation+' บ.':''}</p>
                         </div>
                     </div>
-                    <button onclick="deleteHistoryItem('${h.id}')" class="text-slate-300 hover:text-rose-500 dark:text-slate-600 dark:hover:text-rose-400 p-2 opacity-0 group-hover:opacity-100 transition-all">
-                        <i class="fas fa-trash-alt"></i>
-                    </button>
+                    <button onclick="handleDeleteDutyRecord('${h.id}')" class="text-slate-300 hover:text-rose-500 p-2"><i class="fas fa-trash-alt"></i></button>
                 `;
-                list.appendChild(item);
+                container.appendChild(row);
             });
-            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(appState.history));
         }
 
-        function filterHistory() {
-            const query = document.getElementById('historySearch').value;
-            renderHistory(query);
+        // เพิ่มรหัสเจ้าหน้าที่เข้าระบบ
+        window.handleSaveOfficer = async function() {
+            const name = document.getElementById('newCallsign').value.trim();
+            const url = document.getElementById('officerImageUrl').value.trim();
+
+            if(!name) { alert("กรุณาระบุกรอกรหัส / นามเรียกขานก่อนครับ"); return; }
+            try {
+                await setDoc(doc(db, "officers", name), { image: url, timestamp: Date.now() });
+                document.getElementById('newCallsign').value = '';
+                document.getElementById('officerImageUrl').value = '';
+                alert(`✅ บันทึกเพิ่มรหัส "${name}" เข้าสู่ระบบเรียบร้อย`);
+            } catch(e) { alert("เกิดข้อผิดพลาดในการบันทึก"); }
         }
 
-        function copyLineReport() {
-            const selectedDate = document.getElementById('dutyDate').value;
-            if (!selectedDate) {
-                alert("กรุณาเลือกวันที่ปฏิบัติงานบนหน้าจอก่อนคัดลอกครับ");
-                return;
+        // ลบรหัสออกจาก Dropdown ลิสต์
+        window.handleDeleteOfficerFromDropdown = async function() {
+            const selectedName = document.getElementById('deleteOfficerDropdown').value;
+            if(!selectedName) { alert("กรุณาเลือกรายชื่อที่ต้องการลบจากช่อง Dropdown ก่อนครับ"); return; }
+
+            const pin = prompt(`⚠️ คุณกำลังลบรายชื่อ [ ${selectedName} ] ออกจากระบบ\nกรุณากรอกรหัสผ่านผู้ดูแลเพื่อยืนยัน:`);
+            if(pin !== ADMIN_PIN) { alert("❌ รหัสผ่านไม่ถูกต้อง"); return; }
+
+            if(confirm(`ยืนยันลบรหัสนามเรียกขาน "${selectedName}" ใช่หรือไม่?`)) {
+                await deleteDoc(doc(db, "officers", selectedName));
+                alert("🗑️ ลบรายชื่อออกจากระบบสำเร็จ");
             }
-
-            const targetRecords = appState.history.filter(h => h.date === selectedDate);
-
-            if (targetRecords.length === 0) {
-                alert("ไม่พบข้อมูลผู้เข้าเวรในวันที่ระบุ ไม่สามารถสร้างรายงานได้");
-                return;
-            }
-
-            const formattedDate = new Date(selectedDate).toLocaleDateString('th-TH', { 
-                weekday: 'long', 
-                day: 'numeric', 
-                month: 'long', 
-                year: 'numeric' 
-            });
-
-            let totalDonation = 0;
-            let textReport = `🚨 *รายงานสรุปเวรและยอดเงินบริจาค*\n`;
-            textReport += `📌 *มูลนิธิสว่างขนอมธรรมสถาน จุด อ.ท่าศาลา*\n`;
-            textReport += `🗓️ *ประจำวัน:* ${formattedDate}\n`;
-            textReport += `━━━━━━━━━━━━━━━━━━━━\n`;
-            textReport += `📋 *รายชื่อเจ้าหน้าที่เข้าเวร และ ยอดเงินบริจาค:*\n\n`;
-
-            targetRecords.forEach((item, index) => {
-                const num = index + 1;
-                const recordDonation = Number(item.donation) || 0;
-                totalDonation += recordDonation;
-
-                textReport += `${num}. 🆔 *${item.callsign}*\n`;
-                textReport += `   💰 *ยอดเงินบริจาค:* ${recordDonation > 0 ? recordDonation.toLocaleString('th-TH') + ' บาท' : 'ไม่มี'}\n`;
-                textReport += `   📝 *หมายเหตุ ว.4:* ${item.remark || 'ปฏิบัติงานทั่วไป'}\n\n`;
-            });
-
-            textReport += `━━━━━━━━━━━━━━━━━━━━\n`;
-            textReport += `💵 *สรุปยอดเงินบริจาครวมประจำวัน:* ${totalDonation.toLocaleString('th-TH')} บาท\n`;
-            textReport += `━━━━━━━━━━━━━━━━━━━━\n`;
-            textReport += `📢 *แจ้งเหตุ/ประสานงาน ว.24 ชม.*`;
-
-            navigator.clipboard.writeText(textReport).then(() => {
-                alert(`📋 คัดลอกรายงานสำเร็จ!\n- รวมเจ้าหน้าที่: ${targetRecords.length} นาย\n- ยอดบริจาครวมวันนี้: ${totalDonation.toLocaleString('th-TH')} บาท`);
-            }).catch(err => {
-                console.error("เกิดข้อผิดพลาดในการคัดลอก: ", err);
-                alert("เกิดข้อผิดพลาดในการคัดลอกข้อความอัตโนมัติ");
-            });
         }
 
-        document.getElementById('dutyDate').addEventListener('change', updateStats);
-
-        // จัดการส่งข้อมูลฟอร์มลงชื่อเข้าเวร (ไม่มีการเลือกรูปตรงนี้แล้ว)
-        document.getElementById('dutyForm').onsubmit = (e) => {
+        // บันทึกการเข้าเวร
+        document.getElementById('dutyForm').onsubmit = async (e) => {
             e.preventDefault();
-            const donationVal = document.getElementById('donationAmount').value;
-            
-            const newEntry = {
-                id: Date.now().toString(),
-                timestamp: Date.now(),
-                date: document.getElementById('dutyDate').value,
-                callsign: document.getElementById('callsignSelect').value,
-                donation: donationVal ? Number(donationVal) : 0,
-                remark: document.getElementById('dutyRemark').value.trim()
-            };
-            appState.history.push(newEntry);
-            
-            document.getElementById('donationAmount').value = '';
-            document.getElementById('dutyRemark').value = '';
-            
-            refreshUI();
-            alert("✅ บันทึกข้อมูลและยอดบริจาคเรียบร้อยแล้ว");
+            const shiftVal = document.querySelector('input[name="shiftRadio"]:checked').value;
+            try {
+                await addDoc(collection(db, "history"), {
+                    timestamp: Date.now(),
+                    date: document.getElementById('dutyDate').value,
+                    shift: shiftVal,
+                    driver: document.getElementById('driverCallsign').value.trim(),
+                    partner: document.getElementById('partnerCallsign').value.trim(),
+                    donation: Number(document.getElementById('donationAmount').value) || 0,
+                    remark: document.getElementById('dutyRemark').value.trim()
+                });
+                document.getElementById('driverCallsign').value = '';
+                document.getElementById('partnerCallsign').value = '';
+                document.getElementById('donationAmount').value = '';
+                document.getElementById('dutyRemark').value = '';
+                alert("✅ บันทึกเวรเรียบร้อยครับ");
+            } catch(e) { alert("เกิดข้อผิดพลาด"); }
         };
 
-        // ฟังก์ชันของแอดมินในการ จัดการผูกชื่อพร้อมรูปภาพในครั้งแรก
-        function handleAdminAction(type) {
-            const pin = prompt("กรุณากรอกรหัสผ่านผู้ดูแลระบบ:");
-            if (pin !== ADMIN_PIN) {
-                alert("❌ รหัสผ่านไม่ถูกต้อง");
-                return;
-            }
-
-            if (type === 'add') {
-                const name = document.getElementById('newCallsign').value.trim();
-                const fileInput = document.getElementById('officerImageFile');
-                const file = fileInput.files[0];
-
-                if (!name) {
-                    alert("กรุณากรอกรหัสหรือนามเรียกขานก่อนครับ");
-                    return;
-                }
-
-                const saveCallsign = (base64Image = "") => {
-                    appState.callsignsMap[name] = base64Image; // บันทึกชื่อคู่กับภาพลง Object Map
-                    document.getElementById('newCallsign').value = '';
-                    fileInput.value = '';
-                    refreshUI();
-                    alert("✅ เพิ่มรหัสพร้อมบันทึกรูปภาพเจ้าหน้าที่สำเร็จ");
-                };
-
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                        saveCallsign(reader.result);
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    saveCallsign(""); // เคสไม่ได้ใส่รูปภาพ
-                }
-
-            } else {
-                const name = document.getElementById('deleteCallsignSelect').value;
-                if (!name) return;
-                delete appState.callsignsMap[name]; // ลบออกจากฐานระบบข้อมูลแผนที่ภาพ
-                refreshUI();
-                alert("✅ ลบรหัสออกจากระบบเรียบร้อย");
-            }
+        window.handleDeleteDutyRecord = async function(id) {
+            const pin = prompt("กรอกรหัสผ่านเพื่อลบประวัติเวร:");
+            if(pin === ADMIN_PIN) { await deleteDoc(doc(db, "history", id)); } else { alert("รหัสผ่านไม่ถูกต้อง"); }
         }
 
-        function deleteHistoryItem(id) {
-            if(confirm("ยืนยันการลบรายการนี้?")) {
-                appState.history = appState.history.filter(h => h.id !== id);
-                refreshUI();
-            }
-        }
-
-        function confirmClearHistory() {
-            if(confirm("⚠️ คุณแน่ใจหรือไม่ที่จะล้างข้อมูลประวัติทั้งหมด?")) {
-                appState.history = [];
-                refreshUI();
-            }
+        window.copyLineReport = function() {
+            const targets = localHistoryArray.filter(h => h.date === globalTargetDateStr);
+            if (targets.length === 0) { alert("ไม่พบข้อมูลผู้ปฏิบัติงานในวันนี้"); return; }
+            const formattedDate = new Date(globalTargetDateStr).toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            let textReport = `🚨 *รายงานสรุปเวรประจำวัน*\n📌 *มูลนิธิสว่างขนอมธรรมสถาน จุด อ.ท่าศาลา*\n🗓️ *ประจำวัน:* ${formattedDate}\n━━━━━━━━━━━━━━━━━━━━\n📋 *รายชื่อผู้ปฏิบัติหน้าที่:*\n\n`;
+            targets.sort((a,b) => (a.shift || '').localeCompare(b.shift || '')).forEach((item, index) => {
+                textReport += `${index + 1}. ⏱️ *${item.shift}*\n   🚗 *คนขับ:* ${item.driver}\n   📞 *คู่สาย:* ${item.partner}\n   📝 *ว.4:* ${item.remark || 'ทั่วไป'}\n\n`;
+            });
+            navigator.clipboard.writeText(textReport).then(() => { alert(`📋 คัดลอกรายงานสรุปเวรสำเร็จ!`); });
         }
     </script>
 </body>
